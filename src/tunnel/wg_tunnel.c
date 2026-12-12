@@ -80,7 +80,11 @@ static void rx_thread(void *arg)
         uint32_t ip_be;
         uint16_t port;
         int n = wgt_platform_udp_recv(wg_sock, buf, sizeof(buf), &ip_be, &port, WGT_RX_POLL_MS);
-        if (n <= 0)
+        if (n < 0) {
+            sys_msleep(10); /* erro duro: sem a pausa a thread gira e trava o resto do PSP */
+            continue;
+        }
+        if (n == 0)
             continue;
         struct rx_msg *m = (struct rx_msg *)mem_malloc(sizeof(*m));
         if (!m)

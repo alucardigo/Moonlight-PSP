@@ -30,8 +30,23 @@ static int rcvtimeo_ms = -1; /* último SO_RCVTIMEO aplicado ao socket */
 
 int wgt_platform_udp_open(void)
 {
+    struct sockaddr_in any;
+    int fd;
+
     rcvtimeo_ms = -1;
-    return sceNetInetSocket(AF_INET, SOCK_DGRAM, 0);
+    fd = sceNetInetSocket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0)
+        return fd;
+    /* bind já na abertura: a thread rx chama recvfrom antes do primeiro sendto, e recvfrom
+     * em UDP sem bind volta EINVAL (visto no PPSSPP, que repassa ao Winsock). */
+    memset(&any, 0, sizeof(any));
+    any.sin_len = (uint8_t)sizeof(any);
+    any.sin_family = AF_INET;
+    if (sceNetInetBind(fd, (struct sockaddr *)&any, sizeof(any)) < 0) {
+        sceNetInetClose(fd);
+        return -1;
+    }
+    return fd;
 }
 
 int wgt_platform_udp_send(int fd, uint32_t ip_be, uint16_t port, const void *buf, size_t len)
