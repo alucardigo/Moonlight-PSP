@@ -1,9 +1,9 @@
 /* Plataforma PSP do túnel: UDP de fora pelo sceNetInet do firmware, relógio pelo RTC.
  *
- * ATENÇÃO — aleatório: o modo usuário do PSP não tem gerador criptográfico. Isto mistura o
- * relógio de sistema, o RTC e um contador em SHA-1, o que basta para teste mas é previsível
- * para quem souber a hora do boot. Antes de uso real, trocar pela KIRK (comando 0x0E) via o
- * helper em modo kernel que o cliente já carrega. */
+ * Aleatório: no build do cliente (WGT_USE_CLIENT_ENTROPY) usa a mesma fonte que o cliente já
+ * usa nas chaves TLS do pareamento (mbedtls_hardware_poll, jitter de timer + SHA-256). No
+ * EBOOT de teste, sem mbedTLS, cai no SHA-1 sobre relógios abaixo, que é só para teste.
+ * Melhoria para os dois: KIRK (comando 0x0E) via helper em modo kernel. */
 #include "wgt_platform.h"
 #include "wireguard-platform.h"
 #include "crypto.h"
@@ -87,7 +87,16 @@ uint32_t wireguard_sys_now(void)
 static u8 rng_state[20];
 static u32 rng_counter;
 
-/* Ver o aviso no topo: provisório, não criptográfico. */
+#ifdef WGT_USE_CLIENT_ENTROPY
+int mbedtls_hardware_poll(void *data, unsigned char *output, size_t len, size_t *olen);
+
+void wireguard_random_bytes(void *bytes, size_t size)
+{
+    size_t got = 0;
+    mbedtls_hardware_poll(NULL, (unsigned char *)bytes, size, &got);
+}
+#else
+/* Só para o EBOOT de teste: previsível para quem souber a hora do boot. */
 void wireguard_random_bytes(void *bytes, size_t size)
 {
     u8 *out = (u8 *)bytes;
@@ -110,6 +119,7 @@ void wireguard_random_bytes(void *bytes, size_t size)
         size -= take;
     }
 }
+#endif
 
 uint32_t wgt_psp_rand32(void)
 {

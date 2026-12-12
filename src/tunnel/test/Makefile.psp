@@ -10,7 +10,17 @@ STACK_SRC = $(COREFILES) $(CORE4FILES) $(APIFILES) \
             $(wildcard $(WGDIR)/src/crypto/refc/*.c) \
             ../wg_tunnel.c ../wgt_conf.c ../wgt_probe.c \
             ../port/psp/sys_arch.c ../port/psp/platform_psp.c psp_main.c
-OBJS = $(STACK_SRC:.c=.o)
+# Objetos em pasta própria: os mesmos fontes também entram no build do cliente, com outras flags.
+.DEFAULT_GOAL := all
+OBJDIR = build-test
+objpath = $(OBJDIR)/$(subst ../,up/,$(1:.c=.o))
+OBJS = $(foreach s,$(STACK_SRC),$(call objpath,$(s)))
+define OBJ_RULE
+$(call objpath,$(1)): $(1)
+	@mkdir -p $$(dir $$@)
+	$$(CC) $$(CFLAGS) -c -o $$@ $$<
+endef
+$(foreach s,$(STACK_SRC),$(eval $(call OBJ_RULE,$(s))))
 
 INCDIR = ../include ../port/psp/include $(LWIPDIR)/include $(WGDIR)/src
 CFLAGS = -O2 -G0 -Wall -DWIREGUARDIF_EXTERNAL_TRANSPORT=1

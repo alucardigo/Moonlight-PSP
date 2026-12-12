@@ -340,5 +340,5 @@ CFLAGS += $(GCC15_NOFATAL)
 CXXFLAGS += $(GCC15_NOFATAL)
 
 # Tunnel: third-party code keeps its warnings non-fatal; client net sources get the shim
-$(TUNNEL_OBJS): CFLAGS += -DWIREGUARDIF_EXTERNAL_TRANSPORT=1 $(TUNNEL_INC) -Wno-error
+$(TUNNEL_OBJS): CFLAGS += -DWIREGUARDIF_EXTERNAL_TRANSPORT=1 -DWGT_USE_CLIENT_ENTROPY=1 $(TUNNEL_INC) -Wno-error
 $(NET_OBJS): CFLAGS += -I$(TUNNEL_ROOT)/include -include pn_redirect.h
