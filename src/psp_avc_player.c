@@ -271,7 +271,8 @@ int psp_avc_player_close(void) {
      * picture is intentionally discarded during shutdown. */
     if(backend.session.ready && backend.format.coded_width &&
        backend.format.coded_height) {
-        for(i=0;i<AVC_FRAME_SLOTS;i++)
+        /* rgba[] has 3 entries; looping to AVC_FRAME_SLOTS (6) overran this stack struct on close. */
+        for(i=0;i<(int)(sizeof(tail.rgba)/sizeof(tail.rgba[0]));i++)
             tail.rgba[i]=pixels+i*SLOT_BYTES;
         tail.count=0;
         r=psp_avc_drain(&backend.session,&backend.format,&tail);
