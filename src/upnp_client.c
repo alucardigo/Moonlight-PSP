@@ -363,7 +363,7 @@ static int tcp_connect_timeout(const char *ipv4, unsigned short port, int timeou
 
     if (ret != 0) {
         fd_set wfds;
-        struct timeval tv;
+        SceNetInetTimeval tv;
         int so_error = -1;
         socklen_t so_len = sizeof(so_error);
 

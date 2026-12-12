@@ -129,7 +129,7 @@ static int quick_reconnect_with_timeout(int timeout_sec)
     int sock;
     int ret;
     struct sockaddr_in server_addr;
-    struct timeval timeout;
+    SceNetInetTimeval timeout;
     fd_set writefds;
     int optval;
     socklen_t optlen;

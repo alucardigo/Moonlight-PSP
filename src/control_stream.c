@@ -2047,7 +2047,7 @@ int control_stream_start(void)
     static unsigned char recv_buf[128];
     static int pkt_len, ret, attempt;
     static unsigned short recv_sent_time;
-    static struct timeval tv;
+    static SceNetInetTimeval tv;
     static struct sockaddr_in recv_src;
     static int have_recv_src;
 

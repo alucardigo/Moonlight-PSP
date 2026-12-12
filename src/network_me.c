@@ -1285,7 +1285,7 @@ void network_me_init(PacketRingBuffer *rb)
 
     /* Blocking recv with 2-second timeout */
     {
-        struct timeval tv;
+        SceNetInetTimeval tv;
         tv.tv_sec  = 2;
         tv.tv_usec = 0;
         sceNetInetSetsockopt(udp_socket, SOL_SOCKET, SO_RCVTIMEO,

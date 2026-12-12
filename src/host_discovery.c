@@ -298,7 +298,7 @@ static int httpProbeHost(HostPC *host)
 
     if (ret != 0) {
         fd_set wfds;
-        struct timeval tv;
+        SceNetInetTimeval tv;
         int optval;
         socklen_t optlen;
 
@@ -491,7 +491,7 @@ static void mdnsDiscoverHosts(void)
     nb = 1;
     sceNetInetSetsockopt(sock, SOL_SOCKET, SO_NONBLOCK, &nb, sizeof(nb));
     {
-        struct timeval rcv_to;
+        SceNetInetTimeval rcv_to;
         rcv_to.tv_sec = 0;
         rcv_to.tv_usec = 100000; /* 100ms max timeout per recv */
         sceNetInetSetsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &rcv_to, sizeof(rcv_to));
@@ -692,7 +692,7 @@ static int quickSubnetScan(void)
         if (ret != 0) {
             /* Non-blocking connect in progress — wait with select (single fd) */
             fd_set wfds;
-            struct timeval tv;
+            SceNetInetTimeval tv;
             int optval;
             socklen_t optlen;
 

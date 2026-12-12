@@ -1003,7 +1003,7 @@ int https_launch_get(const char *host, int port,
 
     if (!connected) {
         fd_set wfds;
-        struct timeval tv;
+        SceNetInetTimeval tv;
         int optval;
         socklen_t optlen;
 
@@ -1346,7 +1346,7 @@ int https_launch_get_binary(const char *host, int port,
 
     if (!connected) {
         fd_set wfds;
-        struct timeval tv;
+        SceNetInetTimeval tv;
         int optval;
         socklen_t optlen;
 
@@ -2278,8 +2278,8 @@ static void rtsp_close_transaction_socket(int *sockp);
  */
 static void rtsp_apply_io_timeouts(int sock)
 {
-    struct timeval snd_to;
-    struct timeval rcv_to;
+    SceNetInetTimeval snd_to;
+    SceNetInetTimeval rcv_to;
 
     snd_to.tv_sec = RTSP_SEND_TIMEOUT_MS / 1000;
     snd_to.tv_usec = (RTSP_SEND_TIMEOUT_MS % 1000) * 1000;
@@ -2292,7 +2292,7 @@ static void rtsp_apply_io_timeouts(int sock)
 static int rtsp_wait_socket(int sock, int want_write, int timeout_ms)
 {
     fd_set fds;
-    struct timeval tv;
+    SceNetInetTimeval tv;
     int ret;
 
     FD_ZERO(&fds);
@@ -2736,7 +2736,7 @@ static int rtsp_connect_port(const char *host, int port, int timeout_ms)
 {
     int sock, ret, nb;
     struct sockaddr_in server_addr;
-    struct timeval timeout;
+    SceNetInetTimeval timeout;
     fd_set writefds;
     int optval;
     socklen_t optlen;
@@ -4310,7 +4310,7 @@ static int http_pair_get(const char *url, char *resp, int resp_size)
 
     if (!connected) {
         fd_set wfds;
-        struct timeval tv;
+        SceNetInetTimeval tv;
         int optval;
         socklen_t optlen;
 
