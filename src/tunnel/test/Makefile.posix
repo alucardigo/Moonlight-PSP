@@ -1,0 +1,31 @@
+# Testes do túnel no Linux. Rodar de src/tunnel/test:
+#   make -f Makefile.posix test                       leitor de .conf (qualquer host)
+#   make -f Makefile.posix harness test_shim          pilha inteira (rodar na Oracle com sudo)
+#   sudo ./harness /etc/wireguard/clients/psp.conf 127.0.0.1:51820
+#   sudo WGT_TEST_HOST=<ip do host> ./test_shim /etc/wireguard/clients/psp.conf 127.0.0.1:51820
+LWIPROOT ?= ../../../third_party/lwip
+WGDIR    ?= ../../../third_party/wireguard-lwip
+LWIPDIR   = $(LWIPROOT)/src
+include $(LWIPDIR)/Filelists.mk
+
+CC     ?= cc
+CFLAGS += -O2 -g -Wall -Wextra -Wno-unused-parameter -DWIREGUARDIF_EXTERNAL_TRANSPORT=1 \
+          -I../include -Iposix -I$(LWIPDIR)/include -I$(WGDIR)/src
+
+WGSRC  = $(WGDIR)/src/wireguardif.c $(WGDIR)/src/wireguard.c $(WGDIR)/src/crypto.c \
+         $(wildcard $(WGDIR)/src/crypto/refc/*.c)
+STACK  = $(COREFILES) $(CORE4FILES) $(APIFILES) $(WGSRC) ../wg_tunnel.c ../wgt_conf.c \
+         ../wgt_probe.c platform_posix.c posix/sys_arch.c
+
+.PHONY: test
+test: test_conf
+	./test_conf
+
+test_conf: ../wgt_conf.c test_conf.c
+	$(CC) -O2 -Wall -Wextra -I../include -o $@ $^
+
+harness: $(STACK) harness.c
+	$(CC) $(CFLAGS) -o $@ $^ -lpthread
+
+test_shim: $(STACK) ../pn_shim.c ../pn_tunnel.c test_shim.c
+	$(CC) $(CFLAGS) -o $@ $^ -lpthread

@@ -1,0 +1,23 @@
+# EBOOT de teste do túnel, sem o cliente. Rodar de src/tunnel/test: make -f Makefile.psp
+LWIPROOT ?= ../../../third_party/lwip
+WGDIR    ?= ../../../third_party/wireguard-lwip
+LWIPDIR   = $(LWIPROOT)/src
+include $(LWIPDIR)/Filelists.mk
+
+TARGET = wgtest
+STACK_SRC = $(COREFILES) $(CORE4FILES) $(APIFILES) \
+            $(WGDIR)/src/wireguardif.c $(WGDIR)/src/wireguard.c $(WGDIR)/src/crypto.c \
+            $(wildcard $(WGDIR)/src/crypto/refc/*.c) \
+            ../wg_tunnel.c ../wgt_conf.c ../wgt_probe.c \
+            ../port/psp/sys_arch.c ../port/psp/platform_psp.c psp_main.c
+OBJS = $(STACK_SRC:.c=.o)
+
+INCDIR = ../include ../port/psp/include $(LWIPDIR)/include $(WGDIR)/src
+CFLAGS = -O2 -G0 -Wall -DWIREGUARDIF_EXTERNAL_TRANSPORT=1
+LIBS = -lpspnet_apctl -lpspnet_inet -lpspnet -lpsputility -lpsprtc -lpspctrl -lpspdebug
+
+EXTRA_TARGETS = EBOOT.PBP
+PSP_EBOOT_TITLE = PSP Portal - Teste do Tunel
+
+PSPSDK = $(shell psp-config --pspsdk-path)
+include $(PSPSDK)/lib/build.mak
