@@ -120,6 +120,28 @@ OPUS_SILK_FIX_OBJS = $(addprefix opus_f_, $(addsuffix .o, $(OPUS_SILK_FIX_NAMES)
 OPUS_ALL_OBJS      = $(OPUS_SRC_OBJS) $(OPUS_CELT_OBJS) $(OPUS_SILK_OBJS) $(OPUS_SILK_FIX_OBJS)
 
 # ============================================================================
+# Embedded WireGuard tunnel (src/tunnel): lwIP + wireguard-lwip. Inactive unless
+# ms0:/PSP/SAVEDATA/Moonlight/tunnel.conf exists.
+# ============================================================================
+TUNNEL_ROOT = src/tunnel
+LWIPDIR     = third_party/lwip/src
+WGLWIP_ROOT = third_party/wireguard-lwip
+include $(LWIPDIR)/Filelists.mk
+TUNNEL_SRCS = $(COREFILES) $(CORE4FILES) $(APIFILES) \
+              $(WGLWIP_ROOT)/src/wireguardif.c $(WGLWIP_ROOT)/src/wireguard.c $(WGLWIP_ROOT)/src/crypto.c \
+              $(wildcard $(WGLWIP_ROOT)/src/crypto/refc/*.c) \
+              $(TUNNEL_ROOT)/wg_tunnel.c $(TUNNEL_ROOT)/wgt_conf.c $(TUNNEL_ROOT)/pn_shim.c \
+              $(TUNNEL_ROOT)/pn_tunnel.c $(TUNNEL_ROOT)/tunnel_startup.c \
+              $(TUNNEL_ROOT)/port/psp/sys_arch.c $(TUNNEL_ROOT)/port/psp/platform_psp.c
+TUNNEL_OBJS = $(TUNNEL_SRCS:.c=.o)
+TUNNEL_INC  = -I$(TUNNEL_ROOT)/include -I$(TUNNEL_ROOT)/port/psp/include -I$(LWIPDIR)/include -I$(WGLWIP_ROOT)/src
+# Client sources that use sceNetInet: their calls go through the shim (pn_redirect.h)
+NET_OBJS    = src/main.o src/wol.o src/power_handler.o src/control_stream.o src/network_me.o \
+              src/host_discovery.o src/upnp_client.o src/netconf_ui.o src/network_connect.o \
+              src/net_send.o src/audio_thread.o
+OBJS += $(TUNNEL_OBJS)
+
+# ============================================================================
 # Shared headers
 # ============================================================================
 CORE_HEADERS     = $(wildcard include/*.h)
@@ -316,3 +338,7 @@ $(MBEDTLS_OBJS): CFLAGS += -include limits.h
 GCC15_NOFATAL = -Wno-error=stringop-truncation -Wno-error=maybe-uninitialized -Wno-error=unused-but-set-variable -Wno-error=format-truncation -Wno-error=format-overflow
 CFLAGS += $(GCC15_NOFATAL)
 CXXFLAGS += $(GCC15_NOFATAL)
+
+# Tunnel: third-party code keeps its warnings non-fatal; client net sources get the shim
+$(TUNNEL_OBJS): CFLAGS += -DWIREGUARDIF_EXTERNAL_TRANSPORT=1 $(TUNNEL_INC) -Wno-error
+$(NET_OBJS): CFLAGS += -I$(TUNNEL_ROOT)/include -include pn_redirect.h

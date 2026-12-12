@@ -26,6 +26,7 @@
 #include "shared.h"
 #include "app_startup.h"
 #include "storage_paths.h"
+#include "tunnel_startup.h"
 #include "psp_avc_build.h"
 #if PSP_HARDWARE_AVC
 #include "psp_avc_player.h"
@@ -966,6 +967,14 @@ settings_menu_entry:
         }
         wifi_launch_disable_power_save();
         wifi_keepalive_start();
+        { /* Embedded WireGuard tunnel: no-op without tunnel.conf */
+            char tun_status[96];
+            int tun = tunnel_startup(tun_status, sizeof(tun_status));
+            diag_log_write("NET", "tunnel: %s\n", tun_status);
+            diag_log_flush();
+            if (tun != 0)
+                LOG("[NET] Tunnel: %s\n", tun_status);
+        }
     }
     diag_log_write("UI", "TRANSITION wifi_done t=%u\n", sceKernelGetSystemTimeLow() / 1000);
     diag_log_flush();
