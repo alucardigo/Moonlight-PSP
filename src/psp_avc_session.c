@@ -1,3 +1,4 @@
+#include "psp_sdk_compat.h"
 #include "psp_avc_session.h"
 #include <pspkernel.h>
 #include <pspmodulemgr.h>

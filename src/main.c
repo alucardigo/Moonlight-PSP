@@ -2,6 +2,7 @@
  * main.c - Entry point for PSP Moonlight streaming client
  */
 
+#include "psp_sdk_compat.h"
 #include <pspkernel.h>
 #include <pspmodulemgr.h>
 #include <pspdebug.h>
@@ -1227,7 +1228,7 @@ host_select_loop:
         }
 
         SceCtrlData pad; void *frame = NULL;
-        u32 frame_decode_ts = 0;
+        unsigned int frame_decode_ts = 0; /* exact type expected by psp_avc_player_take() */
         unsigned int remote_buttons_snapshot = g_remote_buttons;
 
         if (g_remote_app_exit_request) {

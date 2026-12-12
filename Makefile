@@ -53,8 +53,7 @@ MBEDTLS_ROOT    = third_party/mbedtls
 MBEDTLS_LIBDIR  = $(MBEDTLS_ROOT)/library
 MBEDTLS_INCDIR  = $(MBEDTLS_ROOT)/include
 MBEDTLS_CFLAGS  = -I$(MBEDTLS_ROOT)/include \
-                  -DMBEDTLS_CONFIG_FILE='"mbedtls_psp_config.h"' \
-                  -include limits.h
+                  -DMBEDTLS_CONFIG_FILE='"mbedtls_psp_config.h"'
 
 MBEDTLS_NAMES = aes asn1parse asn1write base64 bignum cipher cipher_wrap \
                 constant_time ctr_drbg ecdh ecp ecp_curves entropy error gcm md md5 oid pem pk pk_wrap pkparse pkwrite \
@@ -224,7 +223,7 @@ CXX = $(PSP_TOOL_BIN)/psp-g++
 INCDIR  = include $(PSP_PREFIX)/include/oslib/intraFont $(PSP_PREFIX)/include
 LIBDIR  = lib $(PSP_PREFIX)/lib
 
-LIBS = -lpspmpeg -lintraFont -lpsprtc -lpspwlan \
+LIBS = -lpspmpeg -lintrafont -lpsprtc -lpspwlan \
        -lpspgum -lpspgu -lpspge -lpsppower \
        -lpspdebug -lpspdisplay -lpspctrl -lpspsdk -lc -lpng -lz -lm \
        -lpspnet -lpspnet_inet -lpspnet_apctl -lpspnet_resolver \
@@ -309,3 +308,11 @@ $(TARGET).elf: $(OBJS) $(EXPORT_OBJ)
 	$(LINK.c) -B$(PSP_TOOL_BIN)/ @_link.rsp -o $@
 	$(PSP_TOOL_BIN)/psp-fixup-imports.exe $@
 endif
+
+# -include limits.h for mbedTLS only: in the global CFLAGS it leaks into pspsdk's ASFLAGS and breaks the .S files
+$(MBEDTLS_OBJS): CFLAGS += -include limits.h
+
+# GCC 15 (pspdev 2026-12) emits new warnings the older toolchain did not: keep them as warnings, not build failures
+GCC15_NOFATAL = -Wno-error=stringop-truncation -Wno-error=maybe-uninitialized -Wno-error=unused-but-set-variable -Wno-error=format-truncation -Wno-error=format-overflow
+CFLAGS += $(GCC15_NOFATAL)
+CXXFLAGS += $(GCC15_NOFATAL)

@@ -7,6 +7,7 @@
  * remains responsive.
  */
 
+#include "psp_sdk_compat.h"
 #include <pspkernel.h>
 #include <pspsdk.h>
 #include <pspthreadman.h>

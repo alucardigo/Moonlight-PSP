@@ -419,9 +419,9 @@ int ui_manager_init(void)
     diag_log_flush();
 
     /* Set default style for all fonts */
-    if (s_font_sans)  intraFontSetStyle(s_font_sans,  0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
-    if (s_font_serif) intraFontSetStyle(s_font_serif, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
-    if (s_font_small) intraFontSetStyle(s_font_small, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+    if (s_font_sans)  intraFontSetStyle(s_font_sans,  0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
+    if (s_font_serif) intraFontSetStyle(s_font_serif, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
+    if (s_font_small) intraFontSetStyle(s_font_small, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
 
     /* Always initialise the bitmap font fallback. If intraFont loaded
      * successfully we won't use it, but it costs < 16 KB of RAM. */
@@ -994,7 +994,7 @@ float ui_draw_text(float x, float y, u32 color, const char *text)
     float scale = (s_font == s_font_serif) ? 0.50f : 0.45f;
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, scale, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, scale, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float nx = intraFontPrint(s_font, x, y, text);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
@@ -1020,7 +1020,7 @@ void ui_draw_text_centered(float cx, float cw, float y, u32 color, const char *t
     float scale = (s_font == s_font_serif) ? 0.55f : 0.48f;
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, scale, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, scale, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float text_w = intraFontMeasureText(s_font, text);
     float tx = cx + (cw - text_w) * 0.5f;
@@ -1041,14 +1041,14 @@ float ui_draw_text_right(float right_margin_x, float y, u32 color, const char *t
 
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, 0.48f, color, 0, INTRAFONT_ALIGN_LEFT); /* Match header font size */
+    intraFontSetStyle(s_font, 0.48f, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT); /* Match header font size */
     intraFontActivate(s_font);
     float text_w = intraFontMeasureText(s_font, text);
     float tx = right_margin_x - text_w;
     float nx = intraFontPrint(s_font, tx, y, text);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
     sceGuDisable(GU_BLEND);
-    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     return nx;
 }
 
@@ -1066,7 +1066,7 @@ void ui_draw_text_medium_centered(float cx, float cw, float y, u32 color, const 
     float scale = (s_font == s_font_serif) ? 0.48f : 0.40f;
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, scale, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, scale, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float text_w = intraFontMeasureText(s_font, text);
     float tx = cx + (cw - text_w) * 0.5f;
@@ -1084,13 +1084,13 @@ float ui_draw_text_large(float x, float y, u32 color, const char *text)
         return bmf_draw(x, y, color, text, 1.5f);
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, 0.80f, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.80f, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float nx = intraFontPrint(s_font, x, y, text);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
     sceGuDisable(GU_BLEND);
     /* Restore default style */
-    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     return nx;
 }
 
@@ -1101,12 +1101,12 @@ float ui_draw_text_small(float x, float y, u32 color, const char *text)
         return bmf_draw(x, y, color, text, 1.0f);
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, 0.35f, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.35f, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float nx = intraFontPrint(s_font, x, y, text);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
     sceGuDisable(GU_BLEND);
-    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     return nx;
 }
 
@@ -1117,12 +1117,12 @@ float ui_draw_text_scaled(float x, float y, u32 color, const char *text, float s
         return bmf_draw(x, y, color, text, scale / 0.45f);
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, scale, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, scale, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float nx = intraFontPrint(s_font, x, y, text);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
     sceGuDisable(GU_BLEND);
-    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     return nx;
 }
 
@@ -1133,12 +1133,12 @@ float ui_draw_text_medium(float x, float y, u32 color, const char *text)
         return bmf_draw(x, y, color, text, 1.2f);
     sceGuEnable(GU_BLEND);
     sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-    intraFontSetStyle(s_font, 0.41f, color, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.41f, color, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(s_font);
     float nx = intraFontPrint(s_font, x, y, text);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
     sceGuDisable(GU_BLEND);
-    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     return nx;
 }
 
@@ -1163,13 +1163,13 @@ void ui_draw_pin_large(int center_x, int baseline_y, u32 color, const char *text
     if (s_font) {
         sceGuEnable(GU_BLEND);
         sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-        intraFontSetStyle(s_font, 2.0f, color, 0, INTRAFONT_ALIGN_CENTER);
+        intraFontSetStyle(s_font, 2.0f, color, 0, 0.0f, INTRAFONT_ALIGN_CENTER);
         intraFontActivate(s_font);
         intraFontPrint(s_font, (float)center_x, (float)baseline_y, text);
         sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
         sceGuDisable(GU_BLEND);
         /* Restore default style so subsequent text calls are unaffected */
-        intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+        intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
     } else {
         /* Bitmap-font fallback: 3× scale, manually centred */
         float w = (float)(int)strlen(text) * 8.0f * 3.0f;
@@ -1347,12 +1347,12 @@ void ui_draw_footer_hint(const char *hint_text)
              * no upward offset so text sits slightly lower than icons */
             sceGuEnable(GU_BLEND);
             sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
-            intraFontSetStyle(s_font, 0.42f, UI_COL_TEXT_DIM, 0, INTRAFONT_ALIGN_LEFT);
+            intraFontSetStyle(s_font, 0.42f, UI_COL_TEXT_DIM, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
             intraFontActivate(s_font);
             px = intraFontPrint(s_font, px, py, seg);
             sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
             sceGuDisable(GU_BLEND);
-            intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, INTRAFONT_ALIGN_LEFT);
+            intraFontSetStyle(s_font, 0.45f, UI_COL_TEXT, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
         }
         p = next;
     }
@@ -1592,7 +1592,7 @@ void ui_draw_spinner(int x, int y, const char *label)
     float scale = (s_font == s_font_serif) ? 0.50f : 0.45f;
 
     if (s_font) {
-        intraFontSetStyle(s_font, scale, UI_COL_TEXT_DIM, 0, INTRAFONT_ALIGN_LEFT);
+        intraFontSetStyle(s_font, scale, UI_COL_TEXT_DIM, 0, 0.0f, INTRAFONT_ALIGN_LEFT);
         dw = intraFontMeasureText(s_font, dot_chars[s_spinner_frame]);
         if (label) lw = intraFontMeasureText(s_font, label);
     } else {
