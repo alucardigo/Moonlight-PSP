@@ -223,11 +223,15 @@ CXX = $(PSP_TOOL_BIN)/psp-g++
 INCDIR  = include $(PSP_PREFIX)/include/oslib/intraFont $(PSP_PREFIX)/include
 LIBDIR  = lib $(PSP_PREFIX)/lib
 
-LIBS = -lpspmpeg -lintrafont -lpsprtc -lpspwlan \
-       -lpspgum -lpspgu -lpspge -lpsppower \
-       -lpspdebug -lpspdisplay -lpspctrl -lpspsdk -lc -lpng -lz -lm \
+# Order matters: code libraries, then libc in a group, then the firmware stub libraries, so
+# each stub library is pulled in one pass. If the libc glue pulls stubs later (gcc appends it
+# after LIBS), psp-fixup-imports warns "stubs out of order" and the PSP leaves those imports
+# unlinked (0x8002013A). -lpspmpeg stays first, next to the sceMpeg stub in avc_imports.S.
+LIBS = -lpspmpeg -lintrafont -lpng -lz -lstdc++ -lpspgum -lpspgu -lpspdebug -lm \
+       -Wl,--start-group -lpspsdk -lpthreadglue -lpthread -lcglue -lc -Wl,--end-group \
+       -lpsprtc -lpspwlan -lpspge -lpsppower -lpspdisplay -lpspctrl \
        -lpspnet -lpspnet_inet -lpspnet_apctl -lpspnet_resolver \
-       -lpsputility -lpspuser -lpspaudio -lpsphttp -lstdc++
+       -lpsputility -lpspuser -lpspaudio -lpsphttp
 
 # ============================================================================
 # Targets
