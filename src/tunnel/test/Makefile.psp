@@ -24,8 +24,14 @@ $(foreach s,$(STACK_SRC),$(eval $(call OBJ_RULE,$(s))))
 
 INCDIR = ../include ../port/psp/include $(LWIPDIR)/include $(WGDIR)/src
 CFLAGS = -O2 -G0 -Wall -DWIREGUARDIF_EXTERNAL_TRANSPORT=1
-LIBS = -lpspnet_apctl -lpspnet_inet -lpspnet -lpsputility -lpsprtc -lpspctrl -lpspdebug
+# libc antes das bibliotecas de stubs (ver o comentário de LIBS no Makefile do cliente).
+LIBS = -lpspdebug -lm -Wl,--start-group -lpspsdk -lpthreadglue -lpthread -lcglue -lc -Wl,--end-group \
+       -lpspnet_apctl -lpspnet_inet -lpspnet_resolver -lpspnet -lpsputility -lpsprtc -lpspctrl \
+       -lpspwlan -lpspdisplay -lpspge -lpspuser
 
+# Mesmo formato do cliente (PRX, firmware 6.60): o ELF estático falhou no sceNet* do PSP real.
+BUILD_PRX = 1
+PSP_FW_VERSION = 660
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = PSP Portal - Teste do Tunel
 

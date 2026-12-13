@@ -12,6 +12,7 @@
 #include <pspnet_inet.h>
 #include <pspnet_apctl.h>
 #include <psprtc.h>
+#include <pspwlan.h>
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -20,7 +21,7 @@
 
 PSP_MODULE_INFO("PSPPortal Tunnel Test", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
-PSP_HEAP_SIZE_KB(16384);
+PSP_HEAP_SIZE_KB(12 * 1024); /* igual ao cliente */
 
 static FILE *logf;
 
@@ -52,17 +53,26 @@ static int cb_thread(SceSize args, void *argp)
     return 0;
 }
 
+/* Loga o retorno e falha se negativo, salvo o código de "já iniciado" (0 = nenhum). */
+static int step(const char *name, int ret, int already)
+{
+    say("  %s = 0x%08X\n", name, (unsigned)ret);
+    return (ret < 0 && ret != already) ? ret : 0;
+}
+
+/* Mesma sequência e parâmetros do wifi_connect() do cliente, que funciona no PSP real. */
 static int wifi_up(void)
 {
-    int state = 0;
+    int state = 0, rc;
     u64 t0, now;
-    sceUtilityLoadNetModule(PSP_NET_MODULE_COMMON);
-    sceUtilityLoadNetModule(PSP_NET_MODULE_INET);
-    if (sceNetInit(128 * 1024, 42, 4 * 1024, 42, 4 * 1024) < 0 || sceNetInetInit() < 0 ||
-        sceNetApctlInit(0x8000, 48) < 0)
-        return -1;
-    if (sceNetApctlConnect(1) < 0)
-        return -2;
+    say("  chave WLAN = %d (0 = desligada)\n", sceWlanGetSwitchState());
+    if ((rc = step("LoadNetModule COMMON", sceUtilityLoadNetModule(PSP_NET_MODULE_COMMON), (int)0x80110F01)) ||
+        (rc = step("LoadNetModule INET", sceUtilityLoadNetModule(PSP_NET_MODULE_INET), (int)0x80110F01)) ||
+        (rc = step("sceNetInit", sceNetInit(512 * 1024, 42, 4096, 42, 4096), (int)0x80410201)) ||
+        (rc = step("sceNetInetInit", sceNetInetInit(), (int)0x80410701)) ||
+        (rc = step("sceNetApctlInit", sceNetApctlInit(0x2000, 42), (int)0x80410B01)) ||
+        (rc = step("sceNetApctlConnect(1)", sceNetApctlConnect(1), 0)))
+        return rc;
     sceRtcGetCurrentTick(&t0);
     do {
         sceNetApctlGetState(&state);
@@ -71,6 +81,7 @@ static int wifi_up(void)
         sceKernelDelayThread(100 * 1000);
         sceRtcGetCurrentTick(&now);
     } while (now - t0 < 30ULL * 1000 * 1000);
+    say("  sem IP em 30 s (estado apctl = %d)\n", state);
     return -3;
 }
 
