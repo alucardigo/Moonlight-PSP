@@ -13,7 +13,7 @@ extern "C" {
  * Set to 0 at runtime to suppress all non-critical log writes (retail mode).
  * Set to 1 for full diagnostic logging (debug mode, default).
  * Controlled by config.ini "debugLog" field in diagnostics builds.
- * RETAIL_BUILD forces logging off.
+ * RETAIL_BUILD forces logging off, unless built with FIELD_LOG=1.
  */
 extern int g_debug_logging;
 
@@ -47,7 +47,7 @@ void diag_log_clear(void);
 /* Save one fatal error in every build, without verbose or stream-time I/O. */
 void diag_log_fatal(const char *step, int error_code, const char *detail);
 
-#if defined(RETAIL_BUILD) && !defined(DIAG_LOG_IMPLEMENTATION)
+#if defined(RETAIL_BUILD) && !defined(MOONLIGHT_FIELD_LOG) && !defined(DIAG_LOG_IMPLEMENTATION)
 #undef diag_log_set_debug
 #undef diag_log_write
 #undef diag_log_flush

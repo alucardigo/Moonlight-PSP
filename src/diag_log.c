@@ -8,6 +8,11 @@
  * Thread safety: PSP kernel semaphore protects the shared buffer.
  */
 
+/* FIELD_LOG=1 builds the logger as in a diagnostics build; the rest stays retail. */
+#ifdef MOONLIGHT_FIELD_LOG
+#undef RETAIL_BUILD
+#endif
+
 #include <pspkernel.h>
 #include <pspiofilemgr.h>
 #include <psptypes.h>

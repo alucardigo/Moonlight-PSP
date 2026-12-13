@@ -214,6 +214,10 @@ OBJS := src/avc_boot_bridge_import.o $(OBJS)
 endif
 ifeq ($(RETAIL_BUILD),1)
 BUILD_MODE_DEFINES = -DRETAIL_BUILD
+# FIELD_LOG=1: retail startup (helper loaded from the XMB) that still writes moonlight.log.
+ifeq ($(FIELD_LOG),1)
+BUILD_MODE_DEFINES += -DMOONLIGHT_FIELD_LOG
+endif
 else
 BUILD_MODE_DEFINES =
 endif
@@ -265,6 +269,7 @@ all: me_helper $(TARGET).prx $(EXTRA_TARGETS)
 $(TUNE_STAMP): FORCE_TUNE_STAMP
 	@mkdir -p $(BUILD_DIR)
 	@printf "RETAIL_BUILD=%s\nPSP_VIDEO_FEC_PERCENT=%s\nPSP_VIDEO_FEC_MIN_REQUIRED=%s\nPSP_AUDIO_PACKET_DURATION_MS=%s\nPSP_HARDWARE_AVC=%s\nPSP_AVC_SPS_LEVEL_CEILING=%s\nPSP_AVC_PPA_STACK_PRELOADED=%s\nPSP_AVC_BOOT_MODE_BRIDGE=%s\nPSP_AVC_LOW_DDR=%s\nPSP_AVC_ENTRY_REPLAY=%s\nPSP_AVC_UNIFIED_MAIN_MODE=%s\n" "$(RETAIL_BUILD)" "$(PSP_VIDEO_FEC_PERCENT)" "$(PSP_VIDEO_FEC_MIN_REQUIRED)" "$(PSP_AUDIO_PACKET_DURATION_MS)" "$(PSP_HARDWARE_AVC)" "$(PSP_AVC_SPS_LEVEL_CEILING)" "$(PSP_AVC_PPA_STACK_PRELOADED)" "$(PSP_AVC_BOOT_MODE_BRIDGE)" "$(PSP_AVC_LOW_DDR)" "$(PSP_AVC_ENTRY_REPLAY)" "$(PSP_AVC_UNIFIED_MAIN_MODE)" > $@.tmp
+	@printf "FIELD_LOG=%s\n" "$(FIELD_LOG)" >> $@.tmp
 	@if test -f $@ && cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 .PHONY: smoke
